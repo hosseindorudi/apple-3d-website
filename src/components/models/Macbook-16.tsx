@@ -68,7 +68,10 @@ export default function MacbookModel16(props: JSX.IntrinsicElements["group"]) {
   const { nodes, materials, scene } = useGLTF(
     "/models/macbook-16-transformed.glb",
   ) as unknown as GLTFResult;
-  const texture = useTexture("/screen.png");
+    const texture = useTexture("/screen.png", (loadedTexture) => {
+      loadedTexture.colorSpace = THREE.SRGBColorSpace;
+      loadedTexture.needsUpdate = true;
+    });
 
   useEffect(() => {
     scene.traverse((child) => {
