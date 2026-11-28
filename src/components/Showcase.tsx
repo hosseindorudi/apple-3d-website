@@ -4,27 +4,38 @@ import React from "react";
 import { useMediaQuery } from "react-responsive";
 
 const Showcase = () => {
-  const isTable = useMediaQuery({ query: "(max-width: 1024px" });
+  // Match Tailwind's lg breakpoint, which hides the content before its reveal.
+  const isDesktop = useMediaQuery({ query: "(min-width: 64rem)" });
 
   useGSAP(() => {
-    if (!isTable) {
-      const timeline = gsap.timeline({
-        scrollTrigger: {
-          trigger: "#showcase",
-          start: "top top",
-          end: "bottom top",
-          scrub: true,
-          pin: true,
-        },
-      });
+    if (!isDesktop) return;
 
-      timeline
-        .to(".mask img", {
-          transform: "scale(1.1)",
-        })
-        .to(".content", { opacity: 1, y: 0, ease: "power1.in" });
-    }
-  }, [isTable]);
+    const mask = document.querySelector<HTMLElement>("#showcase .mask img");
+    const content = document.querySelector<HTMLElement>("#showcase .content");
+    if (!mask || !content) return;
+
+    const maskStyle = mask.style.cssText;
+    const contentStyle = content.style.cssText;
+    const timeline = gsap.timeline({
+      scrollTrigger: {
+        trigger: "#showcase",
+        start: "top top",
+        end: "bottom top",
+        scrub: true,
+        pin: true,
+      },
+    });
+
+    timeline
+      .to(mask, { transform: "scale(1.1)", parseTransform: true })
+      .to(content, { opacity: 1, y: 0, ease: "power1.in", parseTransform: true });
+
+    return () => {
+      // ScrollTrigger can render the tweens during pin teardown.
+      mask.style.cssText = maskStyle;
+      content.style.cssText = contentStyle;
+    };
+  }, { dependencies: [isDesktop], revertOnUpdate: true });
   return (
     <section id="showcase">
       <div className="media">
