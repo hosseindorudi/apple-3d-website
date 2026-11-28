@@ -64,31 +64,37 @@ type GLTFResult = GLTF & {
 };
 
 export default function MacbookModel14(props: JSX.IntrinsicElements["group"]) {
-  const {color} = useMacBookStore()
+  const { color } = useMacBookStore();
   const { nodes, materials, scene } = useGLTF(
     "/models/macbook-14-transformed.glb",
   ) as unknown as GLTFResult;
-  const texture = useTexture("/screen.png");
+  const texture = useTexture("/screen.png", (loadedTexture) => {
+    loadedTexture.colorSpace = THREE.SRGBColorSpace;
+    loadedTexture.needsUpdate = true;
+  });
 
-useEffect(() => {
-  scene.traverse((child) => {
-    if (child instanceof THREE.Mesh) {
-      if (!noChangeParts.includes(child.name)) {
-        const material = child.material;
+  useEffect(() => {
+    scene.traverse((child) => {
+      if (child instanceof THREE.Mesh) {
+        if (!noChangeParts.includes(child.name)) {
+          const material = child.material;
 
-        if (Array.isArray(material)) {
-          material.forEach((mat) => {
-            if ("color" in mat && mat.color instanceof THREE.Color) {
-              mat.color.set(color);
-            }
-          });
-        } else if ("color" in material && material.color instanceof THREE.Color) {
-          material.color.set(color);
+          if (Array.isArray(material)) {
+            material.forEach((mat) => {
+              if ("color" in mat && mat.color instanceof THREE.Color) {
+                mat.color.set(color);
+              }
+            });
+          } else if (
+            "color" in material &&
+            material.color instanceof THREE.Color
+          ) {
+            material.color.set(color);
+          }
         }
       }
-    }
-  });
-}, [color, scene]);
+    });
+  }, [color, scene]);
   return (
     <group {...props} dispose={null}>
       <mesh
