@@ -121,9 +121,9 @@ const featureSequence = [
 ];
 
 const footerLinks = [
-    { label: "Privacy Policy", link: "#" },
-    { label: "Terms of Use", link: "#" },
-    { label: "Sales Policy", link: "#" },
+    { label: "Privacy Policy", link: "#highlights" },
+    { label: "Terms of Use", link: "#features" },
+    { label: "Sales Policy", link: "#performance" },
     { label: "Legal", link: "#" },
     { label: "Site Map", link: "#" },
 ];

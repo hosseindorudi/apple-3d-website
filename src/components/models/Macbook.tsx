@@ -9,9 +9,11 @@ Title: macbook pro M3 16 inch 2024
 */
 
 import * as THREE from "three";
-import React, { type JSX } from "react";
-import { useGLTF, useTexture } from "@react-three/drei";
+import React, { useEffect, type JSX } from "react";
+import { useGLTF, useTexture, useVideoTexture } from "@react-three/drei";
 import type { GLTF } from "three-stdlib";
+import useMacBookStore from "../../store";
+import { noChangeParts } from "../../constants";
 
 type GLTFAction = THREE.AnimationClip;
 
@@ -62,11 +64,23 @@ type GLTFResult = GLTF & {
 };
 
 export default function MacbookModel(props: JSX.IntrinsicElements["group"]) {
-  const { nodes, materials } = useGLTF(
+  const {color, texture} = useMacBookStore()
+  const { nodes, materials, scene } = useGLTF(
     "/models/macbook-transformed.glb",
   ) as unknown as GLTFResult;
 
-  const texture = useTexture("/screen.png");
+  const screen = useVideoTexture(texture)
+
+  useEffect(() => {
+      scene.traverse((child) => {
+        if (child instanceof THREE.Mesh) {
+          if(!noChangeParts.includes(child.name)){
+            child.material.color.set(color)
+          }
+        }
+      })
+  }, [color, scene])
+
   return (
     <group {...props} dispose={null}>
       <mesh
@@ -156,10 +170,10 @@ export default function MacbookModel(props: JSX.IntrinsicElements["group"]) {
       />
       <mesh
         geometry={nodes.Object_123.geometry}
-        material={materials.sfCQkHOWyrsLmor}
+        // material={materials.sfCQkHOWyrsLmor}
         rotation={[Math.PI / 2, 0, 0]}
       >
-        <meshBasicMaterial map={texture} />
+        <meshBasicMaterial map={screen} />
       </mesh>
       <mesh
         geometry={nodes.Object_127.geometry}
